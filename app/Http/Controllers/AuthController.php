@@ -48,26 +48,43 @@ class AuthController extends Controller
     /**
      * Authentifie un utilisateur et renvoie un token Sanctum.
      */
+    /**
+     * Authentifie un utilisateur et renvoie un token Sanctum.
+     */
     public function login(Request $request): JsonResponse
     {
+        // ✅ Correction des champs de validation
         $request->validate([
             'email'        => 'required|email',
-            'mot_de_passe' => 'required',
+            'mot_de_passe' => 'required|string',
         ]);
 
         $user = Utilisateur::where('email', $request->email)->first();
 
-        if (! $user || ! Hash::check($request->mot_de_passe, $user->mot_de_passe)) {
+        // ✅ Vérification de l'utilisateur et du mot de passe
+        if (!$user || !Hash::check($request->mot_de_passe, $user->mot_de_passe)) {
             return response()->json([
                 'message' => 'Identifiants invalides'
             ], 401);
         }
 
+        // ✅ Vérifier si l'utilisateur est actif
+        if (!$user->est_actif) {
+            return response()->json([
+                'message' => 'Compte désactivé'
+            ], 403);
+        }
+
+        // ✅ Créer le token
         $token = $user->createToken('api-token')->plainTextToken;
+
+        // ✅ Mettre à jour le dernier login
+        $user->update(['dernier_login' => now()]);
 
         return response()->json([
             'user'  => $user,
             'token' => $token,
+            'message' => 'Connexion réussie'
         ], 200);
     }
 

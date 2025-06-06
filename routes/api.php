@@ -11,36 +11,34 @@ use App\Http\Controllers\EvenementController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\UtilisateurController;
 
-// PUBLIC ROUTES
-Route::post('register', [AuthController::class, 'register']);
-Route::post('login', [AuthController::class, 'login']);
-
-// Gestion des requêtes OPTIONS pour CORS
-Route::options('/{any}', function() {
+// ✅ Gestion CORS pour toutes les routes OPTIONS
+Route::options('{any}', function() {
     return response('', 200)
         ->header('Access-Control-Allow-Origin', '*')
         ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
         ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-XSRF-TOKEN');
 })->where('any', '.*');
 
-Route::post('/login', 'AuthController@login');
+// ✅ ROUTES PUBLIQUES
+Route::post('register', [AuthController::class, 'register']);
+Route::post('login', [AuthController::class, 'login']);
 
-// Ajoutez un endpoint de test
-Route::get('/ping', function () {
-    return response()->json(['message' => 'API connectée avec succès!', 'timestamp' => now()]);
+// ✅ Route de test (UNE SEULE fois)
+Route::get('ping', function () {
+    return response()->json([
+        'message' => 'API connectée avec succès!', 
+        'timestamp' => now(),
+        'status' => 'success'
+    ]);
 });
 
-Route::get('/ping', function () {
-    return response()->json(['message' => 'API connectée avec succès!', 'timestamp' => now()]);
-});
-
-// PROTECTED ROUTES
+// ✅ ROUTES PROTÉGÉES
 Route::middleware('auth:sanctum')->group(function () {
     // User info and logout
     Route::get('user', fn(Request $r) => $r->user());
     Route::post('logout', [AuthController::class, 'logout']);
 
-    // API Resources - using apiResource to define RESTful routes
+    // API Resources - RESTful routes
     Route::apiResource('clubs', ClubController::class);
     Route::apiResource('membres', MembreController::class);
     Route::apiResource('activites', ActiviteController::class);
@@ -49,11 +47,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('logs', LogController::class);
     Route::apiResource('utilisateurs', UtilisateurController::class);
 
-    // Routes pour gérer les inscriptions des membres aux activités
+    // Routes spéciales pour les inscriptions
     Route::post('activites/{activite}/membres/{membre}', [ActiviteController::class, 'inscrireMembre']);
     Route::delete('activites/{activite}/membres/{membre}', [ActiviteController::class, 'desinscrireMembre']);
 
-    // Custom user routes
+    // Routes utilisateurs personnalisées
     Route::get('utilisateurs/search', [UtilisateurController::class, 'search']);
     Route::patch('utilisateurs/{id}/status', [UtilisateurController::class, 'changeStatus']);
     Route::post('utilisateurs/{id}/login', [UtilisateurController::class, 'logLogin']);
