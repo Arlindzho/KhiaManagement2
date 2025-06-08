@@ -20,10 +20,10 @@ Route::options('{any}', function() {
         ->header('Access-Control-Max-Age', '86400');
 })->where('any', '.*');
 
-// ✅ ROUTES PUBLIQUES (Authentification)
+// ✅ ROUTES PUBLIQUES (Authentification) - NETTOYÉES
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('login', [AuthController::class, 'login']); // /api/auth/login
 });
 
 // ✅ ROUTE DE TEST DE CONNEXION
@@ -35,6 +35,9 @@ Route::get('ping', function () {
         'version' => '1.0.0'
     ]);
 });
+
+// ❌ SUPPRIMÉ LA ROUTE DUPLIQUÉE
+// Route::post('auth/login', [AuthController::class, 'login']); // SUPPRIMÉE
 
 // ✅ ROUTES PROTÉGÉES PAR AUTHENTIFICATION
 Route::middleware('auth:sanctum')->group(function () {
