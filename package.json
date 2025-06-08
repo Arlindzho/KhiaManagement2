@@ -1,9 +1,10 @@
 {
     "private": true,
-    "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "start": "node server.js",
+        "api": "node server.js"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -12,5 +13,31 @@
         "laravel-vite-plugin": "^1.2.0",
         "tailwindcss": "^4.0.0",
         "vite": "^6.2.4"
+    },
+    "name": "khiamanagement2",
+    "version": "1.0.0",
+    "description": "KhiaManagement API Server",
+    "main": "server.js",
+    "directories": {
+        "test": "tests"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Arlindzho/KhiaManagement2.git"
+    },
+    "keywords": [
+        "api",
+        "express",
+        "khiamanagement"
+    ],
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/Arlindzho/KhiaManagement2/issues"
+    },
+    "homepage": "https://github.com/Arlindzho/KhiaManagement2#readme",
+    "dependencies": {
+        "cors": "^2.8.5",
+        "express": "^4.18.2"
     }
 }
