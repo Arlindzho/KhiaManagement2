@@ -2,136 +2,81 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Api\ClubController;
-use App\Http\Controllers\MembreController;
 use App\Http\Controllers\ActiviteController;
+use App\Http\Controllers\ClubController;
 use App\Http\Controllers\CotisationController;
 use App\Http\Controllers\EvenementController;
 use App\Http\Controllers\LogController;
+use App\Http\Controllers\MembreController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\UtilisateurController;
 
-// ✅ GESTION CORS POUR TOUTES LES ROUTES OPTIONS
-Route::options('{any}', function() {
-    return response('', 200)
-        ->header('Access-Control-Allow-Origin', '*')
-        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH')
-        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-XSRF-TOKEN, ngrok-skip-browser-warning')
-        ->header('Access-Control-Max-Age', '86400');
-})->where('any', '.*');
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Ce fichier contient les routes de l'API. Si tu veux retourner du HTML
+| au lieu de JSON, tu peux le faire ici, mais garde à l'esprit que c'est
+| plutôt réservé aux routes `web.php` normalement.
+|
+*/
 
-// ✅ ROUTES PUBLIQUES (Authentification) - NETTOYÉES
-Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']); // /api/auth/login
-});
+Route::middleware('api')->group(function () {
 
-// ✅ ROUTE DE TEST DE CONNEXION
-Route::get('ping', function () {
-    return response()->json([
-        'message' => 'API KhiaManagement connectée avec succès!', 
-        'timestamp' => now(),
-        'status' => 'success',
-        'version' => '1.0.0'
-    ]);
-});
+    // Routes pour les activités
+    Route::get('/activites', [ActiviteController::class, 'index']);
+    Route::post('/activites', [ActiviteController::class, 'store']);
+    Route::get('/activites/{id}', [ActiviteController::class, 'show']);
+    Route::put('/activites/{id}', [ActiviteController::class, 'update']);
+    Route::delete('/activites/{id}', [ActiviteController::class, 'destroy']);
 
-// ❌ SUPPRIMÉ LA ROUTE DUPLIQUÉE
-// Route::post('auth/login', [AuthController::class, 'login']); // SUPPRIMÉE
+    // Routes pour les clubs
+    Route::get('/clubs', [ClubController::class, 'index']);
+    Route::post('/clubs', [ClubController::class, 'store']);
+    Route::get('/clubs/{id}', [ClubController::class, 'show']);
+    Route::put('/clubs/{id}', [ClubController::class, 'update']);
+    Route::delete('/clubs/{id}', [ClubController::class, 'destroy']);
 
-// ✅ ROUTES PROTÉGÉES PAR AUTHENTIFICATION
-Route::middleware('auth:sanctum')->group(function () {
-    
-    // ✅ INFORMATIONS UTILISATEUR & DÉCONNEXION
-    Route::get('user', function (Request $request) {
-        return response()->json([
-            'user' => $request->user(),
-            'permissions' => $request->user()->getAllPermissions() ?? [],
-            'roles' => $request->user()->getRoleNames() ?? []
-        ]);
-    });
-    Route::post('logout', [AuthController::class, 'logout']);
+    // Routes pour les cotisations
+    Route::get('/cotisations', [CotisationController::class, 'index']);
+    Route::post('/cotisations', [CotisationController::class, 'store']);
+    Route::get('/cotisations/{id}', [CotisationController::class, 'show']);
+    Route::put('/cotisations/{id}', [CotisationController::class, 'update']);
+    Route::delete('/cotisations/{id}', [CotisationController::class, 'destroy']);
 
-    // ✅ ROUTES UTILISATEURS PERSONNALISÉES (avant apiResource)
-    Route::prefix('utilisateurs')->group(function () {
-        Route::get('search', [UtilisateurController::class, 'search']);
-        Route::patch('{id}/status', [UtilisateurController::class, 'changeStatus']);
-        Route::post('{id}/login', [UtilisateurController::class, 'logLogin']);
-        Route::get('{id}/logs', [LogController::class, 'getLogsByUser']);
-    });
+    // Routes pour les événements
+    Route::get('/evenements', [EvenementController::class, 'index']);
+    Route::post('/evenements', [EvenementController::class, 'store']);
+    Route::get('/evenements/{id}', [EvenementController::class, 'show']);
+    Route::put('/evenements/{id}', [EvenementController::class, 'update']);
+    Route::delete('/evenements/{id}', [EvenementController::class, 'destroy']);
 
-    // ✅ ROUTES ACTIVITÉS PERSONNALISÉES (avant apiResource)
-    Route::prefix('activites')->group(function () {
-        Route::post('{activite}/membres/{membre}', [ActiviteController::class, 'inscrireMembre']);
-        Route::delete('{activite}/membres/{membre}', [ActiviteController::class, 'desinscrireMembre']);
-        Route::get('{activite}/membres', [ActiviteController::class, 'getMembres']);
-        Route::get('{activite}/inscriptions', [ActiviteController::class, 'getInscriptions']);
-    });
+    // Routes pour les logs
+    Route::get('/logs', [LogController::class, 'index']);
+    Route::post('/logs', [LogController::class, 'store']);
+    Route::get('/logs/{id}', [LogController::class, 'show']);
+    Route::delete('/logs/{id}', [LogController::class, 'destroy']);
 
-    // ✅ ROUTES MEMBRES PERSONNALISÉES
-    Route::prefix('membres')->group(function () {
-        Route::get('{membre}/activites', [MembreController::class, 'getActivites']);
-        Route::get('{membre}/cotisations', [MembreController::class, 'getCotisations']);
-        Route::patch('{membre}/status', [MembreController::class, 'updateStatus']);
-    });
+    // Routes pour les membres
+    Route::get('/membres', [MembreController::class, 'index']);
+    Route::post('/membres', [MembreController::class, 'store']);
+    Route::get('/membres/{id}', [MembreController::class, 'show']);
+    Route::put('/membres/{id}', [MembreController::class, 'update']);
+    Route::delete('/membres/{id}', [MembreController::class, 'destroy']);
 
-    // ✅ ROUTES COTISATIONS PERSONNALISÉES
-    Route::prefix('cotisations')->group(function () {
-        Route::get('en-retard', [CotisationController::class, 'getEnRetard']);
-        Route::post('{cotisation}/payer', [CotisationController::class, 'marquerPayee']);
-        Route::get('rapport/{annee}', [CotisationController::class, 'getRapportAnnuel']);
-    });
+    // Routes pour les utilisateurs
+    Route::get('/utilisateurs', [UtilisateurController::class, 'index']);
+    Route::post('/utilisateurs', [UtilisateurController::class, 'store']);
+    Route::get('/utilisateurs/{id}', [UtilisateurController::class, 'show']);
+    Route::put('/utilisateurs/{id}', [UtilisateurController::class, 'update']);
+    Route::delete('/utilisateurs/{id}', [UtilisateurController::class, 'destroy']);
 
-    // ✅ ROUTES ÉVÉNEMENTS PERSONNALISÉES
-    Route::prefix('evenements')->group(function () {
-        Route::get('a-venir', [EvenementController::class, 'getAVenir']);
-        Route::post('{evenement}/participants/{membre}', [EvenementController::class, 'ajouterParticipant']);
-        Route::delete('{evenement}/participants/{membre}', [EvenementController::class, 'retirerParticipant']);
-    });
+    // Routes pour les users Laravel (authentification)
+    Route::get('/users', [UserController::class, 'index']);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::get('/users/{id}', [UserController::class, 'show']);
+    Route::put('/users/{id}', [UserController::class, 'update']);
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
-    // ✅ API RESOURCES - ROUTES RESTFUL PROTÉGÉES
-    Route::apiResource('clubs', ClubController::class);
-    Route::apiResource('membres', MembreController::class);
-    Route::apiResource('activites', ActiviteController::class);
-    Route::apiResource('cotisations', CotisationController::class);
-    Route::apiResource('evenements', EvenementController::class);
-    Route::apiResource('logs', LogController::class);
-    Route::apiResource('utilisateurs', UtilisateurController::class);
-
-    // ✅ ROUTES DASHBOARD & STATISTIQUES
-    Route::prefix('dashboard')->group(function () {
-        Route::get('stats', function () {
-            // Calculer les vraies statistiques depuis la base de données
-            $totalMembres = \App\Models\Membre::count();
-            $activitesCeMois = \App\Models\Activite::whereMonth('created_at', now()->month)->count();
-            $cotisationsEnAttente = \App\Models\Cotisation::where('statut', 'en_attente')->count();
-            
-            return response()->json([
-                'total_membres' => $totalMembres,
-                'activites_ce_mois' => $activitesCeMois,
-                'cotisations_en_attente' => $cotisationsEnAttente,
-                'evenements_a_venir' => \App\Models\Evenement::where('date_debut', '>', now())->count()
-            ]);
-        });
-        
-        Route::get('activites-populaires', [ActiviteController::class, 'getPopulaires']);
-        Route::get('revenus-mensuels', [CotisationController::class, 'getRevenusMensuels']);
-    });
-
-    // ✅ ROUTES D'EXPORT & RAPPORTS
-    Route::prefix('export')->group(function () {
-        Route::get('membres', [MembreController::class, 'export']);
-        Route::get('activites', [ActiviteController::class, 'export']);
-        Route::get('cotisations/{annee}', [CotisationController::class, 'exportAnnuel']);
-    });
-});
-
-// ✅ ROUTE CATCH-ALL POUR LES ERREURS 404
-Route::fallback(function () {
-    return response()->json([
-        'error' => 'Route non trouvée',
-        'message' => 'L\'endpoint demandé n\'existe pas',
-        'suggestion' => 'Vérifiez l\'URL et la méthode HTTP utilisée',
-        'documentation' => url('/api/ping')
-    ], 404);
 });
